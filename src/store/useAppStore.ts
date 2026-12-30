@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { useShallow } from 'zustand/react/shallow'
 import { nanoid } from 'nanoid'
 import type { CalendarEvent, Category, AppView } from '../types'
 import { DEFAULT_CATEGORIES } from '../constants/categories'
@@ -102,7 +103,8 @@ export const useAppStore = create<AppState>()(
 )
 
 export function useEventsForDate(date: string): CalendarEvent[] {
-  return useAppStore((s) => s.events.filter((e) => e.date === date))
+  // filter는 매번 새 배열을 만들어서, useShallow 없이 쓰면 화면을 끝없이 다시 그리다가 멈춘다
+  return useAppStore(useShallow((s) => s.events.filter((e) => e.date === date)))
 }
 
 export function useCategoryById(id: string): Category | undefined {
